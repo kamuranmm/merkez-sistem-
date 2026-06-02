@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mərkəz İdarəetmə Sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">M</div>
+      <div>
+        <div class="brand-name">Mərkəz</div>
+        <div class="brand-sub">İdarəetmə Sistemi</div>
+      </div>
+    </div>
+
+    <div class="filial-selector">
+      <label>Filial</label>
+      <select id="filialSelect">
+        <option value="all">Bütün filiallar</option>
+      </select>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+        <span class="nav-icon">◈</span> Dashboard
+      </a>
+      <a class="nav-item" data-page="pasiyentler" onclick="showPage('pasiyentler')">
+        <span class="nav-icon">◉</span> Pasiyentlər
+      </a>
+      <a class="nav-item" data-page="hekimler" onclick="showPage('hekimler')">
+        <span class="nav-icon">◎</span> Həkimlər
+      </a>
+      <a class="nav-item" data-page="seanslar" onclick="showPage('seanslar')">
+        <span class="nav-icon">◷</span> Seanslar
+      </a>
+      <a class="nav-item" data-page="odenisler" onclick="showPage('odenisler')">
+        <span class="nav-icon">◈</span> Ödənişlər
+      </a>
+      <a class="nav-item" data-page="xercler" onclick="showPage('xercler')">
+        <span class="nav-icon">◐</span> Xərclər
+      </a>
+      <a class="nav-item" data-page="hesabat" onclick="showPage('hesabat')">
+        <span class="nav-icon">◫</span> Hesabatlar
+      </a>
+      <a class="nav-item" data-page="mutexessis" onclick="showPage('mutexessis')">
+        <span class="nav-icon">◑</span> Mütəxəssis Analizi
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div id="onlineStatus" class="status-dot online"></div>
+      <span id="statusText">Onlayn</span>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <div class="header-actions">
+          <span id="todayDate" class="date-badge"></span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card accent-green">
+          <div class="stat-label">Bu günün gəliri</div>
+          <div class="stat-value" id="statGunGelir">—</div>
+          <div class="stat-sub">Nağd + Kart</div>
+        </div>
+        <div class="stat-card accent-red">
+          <div class="stat-label">Bu günün xərci</div>
+          <div class="stat-value" id="statGunXerc">—</div>
+          <div class="stat-sub">Bütün xərclər</div>
+        </div>
+        <div class="stat-card accent-blue">
+          <div class="stat-label">Aylıq gəlir</div>
+          <div class="stat-value" id="statAyGelir">—</div>
+          <div class="stat-sub" id="statAySub">—</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-label">Aktiv pasiyentlər</div>
+          <div class="stat-value" id="statPasiyent">—</div>
+          <div class="stat-sub">Cəmi qeydiyyat</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">Son ödənişlər</div>
+          <div id="sonOdenisler" class="list-items"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">Pasiyent mənbəyi</div>
+          <div id="menbeChart" class="menbe-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASİYENTLƏR -->
+    <div id="page-pasiyentler" class="page">
+      <div class="page-header">
+        <h1>Pasiyentlər</h1>
+        <button class="btn-primary" onclick="openModal('pasiyentModal')">+ Yeni Pasiyent</button>
+      </div>
+      <div class="card">
+        <div class="table-filters">
+          <input type="text" id="pasiyentSearch" placeholder="Ad ilə axtar..." oninput="filterPasiyentler()" class="search-input">
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Ad Soyad</th><th>Valideyn</th><th>Telefon</th>
+            <th>Filial</th><th>Mənbə</th><th>Tarix</th><th>Status</th>
+          </tr></thead>
+          <tbody id="pasiyentTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HƏKİMLƏR -->
+    <div id="page-hekimler" class="page">
+      <div class="page-header">
+        <h1>Həkimlər</h1>
+        <button class="btn-primary" onclick="openModal('hekimModal')">+ Yeni Həkim</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr>
+            <th>Ad Soyad</th><th>İxtisas</th><th>Filial</th><th>Faiz</th><th>Status</th>
+          </tr></thead>
+          <tbody id="hekimTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SEANSLAR -->
+    <div id="page-seanslar" class="page">
+      <div class="page-header">
+        <h1>Seanslar</h1>
+        <button class="btn-primary" onclick="openModal('seansModal')">+ Yeni Seans</button>
+      </div>
+      <div class="card">
+        <div class="table-filters">
+          <input type="date" id="seansDateFilter" onchange="filterSeanslar()" class="search-input">
+          <input type="text" id="seansSearch" placeholder="Pasiyent axtar..." oninput="filterSeanslar()" class="search-input">
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Tarix</th><th>Pasiyent</th><th>Həkim</th>
+            <th>Məbləğ</th><th>Ödəniş</th><th>Həkim payı</th><th>Seans №</th>
+          </tr></thead>
+          <tbody id="seansTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ÖDƏNİŞLƏR -->
+    <div id="page-odenisler" class="page">
+      <div class="page-header">
+        <h1>Ödənişlər</h1>
+        <button class="btn-primary" onclick="openModal('odenisModal')">+ Yeni Ödəniş</button>
+      </div>
+      <div class="card">
+        <div class="table-filters">
+          <input type="date" id="odenisDateFilter" onchange="filterOdenisler()" class="search-input">
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Tarix</th><th>Pasiyent</th><th>Məbləğ</th>
+            <th>Növ</th><th>Ödəniş üsulu</th><th>Qeyd</th>
+          </tr></thead>
+          <tbody id="odenisTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- XƏRCLƏR -->
+    <div id="page-xercler" class="page">
+      <div class="page-header">
+        <h1>Xərclər</h1>
+        <button class="btn-primary" onclick="openModal('xercModal')">+ Yeni Xərc</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr>
+            <th>Tarix</th><th>Kateqoriya</th><th>Məbləğ</th>
+            <th>Ödəniş üsulu</th><th>Avans?</th><th>Qeyd</th>
+          </tr></thead>
+          <tbody id="xercTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HESABATLAR -->
+    <div id="page-hesabat" class="page">
+      <div class="page-header">
+        <h1>Hesabatlar</h1>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">Tarix aralığı seçin</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Başlanğıc tarixi</label>
+            <input type="date" id="hesabatBaslangic" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Son tarix</label>
+            <input type="date" id="hesabatSon" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Filial</label>
+            <select id="hesabatFilial" class="form-input">
+              <option value="all">Hamısı</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;align-items:flex-end">
+            <button class="btn-primary" onclick="hesabatHesabla()">Hesabla</button>
+          </div>
+        </div>
+      </div>
+      <div id="hesabatNetic" class="stats-grid" style="display:none">
+        <div class="stat-card accent-green">
+          <div class="stat-label">Ümumi gəlir</div>
+          <div class="stat-value" id="hGelir">—</div>
+        </div>
+        <div class="stat-card accent-red">
+          <div class="stat-label">Ümumi xərc</div>
+          <div class="stat-value" id="hXerc">—</div>
+        </div>
+        <div class="stat-card accent-blue">
+          <div class="stat-label">Xalis gəlir</div>
+          <div class="stat-value" id="hXalis">—</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-label">Seans sayı</div>
+          <div class="stat-value" id="hSeans">—</div>
+        </div>
+      </div>
+      <div id="hesabatDetay" class="dashboard-grid" style="display:none">
+        <div class="card">
+          <div class="card-header">Ödəniş üsulları</div>
+          <div id="hOdenisBreakdown"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">Həkim payları</div>
+          <div id="hHekimPaylar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÜTƏXƏSSİS ANALİZİ -->
+    <div id="page-mutexessis" class="page">
+      <div class="page-header">
+        <h1>Mütəxəssis Analizi</h1>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">Mütəxəssis seçin və tarix aralığı təyin edin</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:2">
+            <label>Mütəxəssisin adı</label>
+            <input type="text" id="mutexessisAd" placeholder="Həkim adını yazın..." class="form-input" oninput="mutexessisSuggest()" autocomplete="off">
+            <div id="mutexessisSuggestions" class="suggestions-box"></div>
+          </div>
+          <div class="form-group">
+            <label>Başlanğıc tarixi</label>
+            <input type="date" id="mutBaslangic" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Son tarix</label>
+            <input type="date" id="mutSon" class="form-input">
+          </div>
+          <div class="form-group" style="justify-content:flex-end;align-items:flex-end">
+            <button class="btn-primary" onclick="mutexessisAnaliz()">Göstər</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mutNetic" style="display:none">
+        <div class="stats-grid">
+          <div class="stat-card accent-blue">
+            <div class="stat-label">Ümumi pasiyent</div>
+            <div class="stat-value" id="mutPasiyentSay">—</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-label">Ümumi seans</div>
+            <div class="stat-value" id="mutSeansSay">—</div>
+          </div>
+          <div class="stat-card accent-amber">
+            <div class="stat-label">Qazanc (həkim payı)</div>
+            <div class="stat-value" id="mutQazanc">—</div>
+          </div>
+          <div class="stat-card accent-red">
+            <div class="stat-label">Orta seans/pasiyent</div>
+            <div class="stat-value" id="mutOrta">—</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header" id="mutHekimBasliq">Pasiyent siyahısı</div>
+          <table class="data-table">
+            <thead><tr>
+              <th>Pasiyent adı</th><th>İlk seans</th><th>Son seans</th>
+              <th>Seans sayı</th><th>Ümumi məbləğ</th><th>Həkim payı</th>
+            </tr></thead>
+            <tbody id="mutPasiyentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modalOverlay" class="modal-overlay" onclick="closeAllModals()"></div>
+
+<!-- Pasiyent Modal -->
+<div id="pasiyentModal" class="modal">
+  <div class="modal-header"><h2>Yeni Pasiyent</h2><button onclick="closeAllModals()" class="modal-close">✕</button></div>
+  <div class="form-group"><label>Uşağın adı soyadı *</label><input id="pAd" class="form-input" placeholder="Ad Soyad"></div>
+  <div class="form-group"><label>Valideynin adı</label><input id="pValideyn" class="form-input" placeholder="Valideyn adı"></div>
+  <div class="form-group"><label>Telefon</label><input id="pTel" class="form-input" placeholder="+994 XX XXX XX XX"></div>
+  <div class="form-group"><label>Filial</label><select id="pFilial" class="form-input"></select></div>
+  <div class="form-group"><label>Mənbə *</label>
+    <select id="pMenbe" class="form-input">
+      <option>Həkim göndərişi</option><option>Sosial şəbəkə</option>
+      <option>TV</option><option>Tanışlıq</option><option>Digər</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Həkim göndərişi (kim)</label><input id="pHekimGondef" class="form-input" placeholder="Göndərən həkimin adı"></div>
+  <div class="form-group"><label>Qeyd</label><textarea id="pQeyd" class="form-input" rows="2"></textarea></div>
+  <div class="modal-footer"><button class="btn-secondary" onclick="closeAllModals()">İmtina</button><button class="btn-primary" onclick="savePasiyent()">Saxla</button></div>
+</div>
+
+<!-- Həkim Modal -->
+<div id="hekimModal" class="modal">
+  <div class="modal-header"><h2>Yeni Həkim</h2><button onclick="closeAllModals()" class="modal-close">✕</button></div>
+  <div class="form-group"><label>Ad Soyad *</label><input id="hAd" class="form-input" placeholder="Ad Soyad"></div>
+  <div class="form-group"><label>İxtisas</label><input id="hIxtisas" class="form-input" placeholder="Məs: Loqoped, Psixoloq"></div>
+  <div class="form-group"><label>Filial</label><select id="hFilial" class="form-input"></select></div>
+  <div class="form-group"><label>Faiz (%)</label><input id="hFaiz" class="form-input" type="number" value="15"></div>
+  <div class="modal-footer"><button class="btn-secondary" onclick="closeAllModals()">İmtina</button><button class="btn-primary" onclick="saveHekim()">Saxla</button></div>
+</div>
+
+<!-- Seans Modal -->
+<div id="seansModal" class="modal">
+  <div class="modal-header"><h2>Yeni Seans</h2><button onclick="closeAllModals()" class="modal-close">✕</button></div>
+  <div class="form-group"><label>Tarix *</label><input id="sTarix" class="form-input" type="date"></div>
+  <div class="form-group"><label>Pasiyent *</label>
+    <input id="sPasiyentAd" class="form-input" placeholder="Pasiyent adını yazın..." oninput="pasiyentSuggest()" autocomplete="off">
+    <div id="pasiyentSuggestions" class="suggestions-box"></div>
+    <input type="hidden" id="sPasiyentId">
+  </div>
+  <div class="form-group"><label>Həkim *</label>
+    <input id="sHekimAd" class="form-input" placeholder="Həkim adını yazın..." oninput="hekimSuggest()" autocomplete="off">
+    <div id="hekimSuggestions" class="suggestions-box"></div>
+    <input type="hidden" id="sHekimId">
+  </div>
+  <div class="form-group"><label>Məbləğ (AZN) *</label><input id="sMebleg" class="form-input" type="number" placeholder="0.00" oninput="hesablaHekimPay()"></div>
+  <div class="form-group"><label>Ödəniş növü</label>
+    <select id="sOdenisNov" class="form-input">
+      <option>Nağd</option><option>Kart</option><option>Hədiyyə</option><option>Avans</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Həkim payı (AZN)</label><input id="sHekimPay" class="form-input" type="number" placeholder="Avtomatik hesablanır" readonly></div>
+  <div class="form-group"><label>Qeyd</label><input id="sQeyd" class="form-input" placeholder="Əlavə qeyd..."></div>
+  <div class="modal-footer"><button class="btn-secondary" onclick="closeAllModals()">İmtina</button><button class="btn-primary" onclick="saveSeans()">Saxla</button></div>
+</div>
+
+<!-- Ödəniş Modal -->
+<div id="odenisModal" class="modal">
+  <div class="modal-header"><h2>Yeni Ödəniş</h2><button onclick="closeAllModals()" class="modal-close">✕</button></div>
+  <div class="form-group"><label>Tarix *</label><input id="oTarix" class="form-input" type="date"></div>
+  <div class="form-group"><label>Pasiyent adı</label><input id="oPasiyent" class="form-input" placeholder="Pasiyentin adı"></div>
+  <div class="form-group"><label>Məbləğ (AZN) *</label><input id="oMebleg" class="form-input" type="number" placeholder="0.00"></div>
+  <div class="form-group"><label>Növ</label>
+    <select id="oNov" class="form-input">
+      <option>Seans haqqı</option><option>Avans</option><option>Əlavə xidmət</option>
+      <option>Hədiyyə dərsi</option><option>Digər</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Ödəniş üsulu</label>
+    <select id="oOdenisNov" class="form-input">
+      <option>Nağd</option><option>Kart</option><option>Bank köçürməsi</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Qeyd</label><input id="oQeyd" class="form-input" placeholder="Məs: hədiyyə dərsi, endirim..."></div>
+  <div class="modal-footer"><button class="btn-secondary" onclick="closeAllModals()">İmtina</button><button class="btn-primary" onclick="saveOdenis()">Saxla</button></div>
+</div>
+
+<!-- Xərc Modal -->
+<div id="xercModal" class="modal">
+  <div class="modal-header"><h2>Yeni Xərc</h2><button onclick="closeAllModals()" class="modal-close">✕</button></div>
+  <div class="form-group"><label>Tarix *</label><input id="xTarix" class="form-input" type="date"></div>
+  <div class="form-group"><label>Kateqoriya</label>
+    <select id="xKat" class="form-input">
+      <option>İcarə</option><option>Kommunal</option><option>Əmək haqqı</option>
+      <option>Avans (həkim)</option><option>Tibbi ləvazimat</option>
+      <option>Reklam/Marketing</option><option>Təmizlik</option><option>Digər</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Məbləğ (AZN) *</label><input id="xMebleg" class="form-input" type="number" placeholder="0.00"></div>
+  <div class="form-group"><label>Ödəniş üsulu</label>
+    <select id="xOdenisNov" class="form-input">
+      <option>Nağd</option><option>Kart</option><option>Bank köçürməsi</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Avans?</label>
+    <select id="xAvans" class="form-input"><option>Xeyr</option><option>Bəli</option></select>
+  </div>
+  <div class="form-group"><label>Qeyd</label><input id="xQeyd" class="form-input" placeholder="Qeyd..."></div>
+  <div class="modal-footer"><button class="btn-secondary" onclick="closeAllModals()">İmtina</button><button class="btn-primary" onclick="saveXerc()">Saxla</button></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
